@@ -1,0 +1,3 @@
+# Optional provider SDKs; no API keys are stored in the project.
+anthropic
+openai

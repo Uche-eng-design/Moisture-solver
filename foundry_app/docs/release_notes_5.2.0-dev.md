@@ -1,0 +1,21 @@
+# 5.2.0 development — implicit 1D heat and vapour transport
+
+- Replaced the 1D heat-conduction explicit update with backward-Euler finite-volume conduction and Picard property updates.
+- Replaced the 1D pure-water-vapour explicit Darcy transport and donor-cell rejection limit with a conservative, backward-Euler, positivity-preserving tridiagonal solve and Picard-updated face mobility.
+- The 1D time-step estimate now reflects the user's maximum time step; it no longer predicts explicit Fourier stability substeps.
+- Replaced the 3D explicit heat update with backward-Euler finite-volume conduction and added sparse backward-Euler Darcy transport with Picard-updated mobility, including directional permeability axis mapping.
+- Added 3D regression cases for an isothermal closed grid, high-permeability heated flow, and a voxelized cavity.
+- Corrected 3D external thermal boundaries to include conduction resistance through the outer half-cell in series with convection.
+- Corrected 3D phase-change output units so cell-mass accumulators are converted to kg/m³/s before regional integration; added a regression check against interval liquid-inventory change.
+- Added a separate implicit mixed-form Richards column for mobile-liquid redistribution, using user-supplied van Genuchten/Mualem parameters and BDF integration with boundary-water accounting.
+- Added a conservative implicit 3D Richards grid solver with lateral flow, gravity, directional saturated conductivity, and a sand/cavity mask; retention and conductivity remain explicit user-supplied recipe measurements.
+- Added a transient multicomponent gas network for dry-air/water-vapour/binder species with ideal-gas pressure storage, Darcy/Forchheimer links, effective diffusion, cavity nodes, ambient vent links, and source adapters for existing moisture-phase and binder-kinetics histories.
+- Vectorized gas-network edge flux assembly with NumPy to reduce Python-loop overhead during repeated stiff-ODE evaluations.
+- Added an iterative partitioned coupling between the 3D heat/steam solver and a reduced aggregate-sand/cavity gas network; cavity water-vapour partial pressure is fed back to the mould boundary, while steam transfer supplies the cavity gas inventory.
+- Added a PySide6 field review tab with NPZ field discovery, asynchronous per-field compatibility checks, and time-selectable XY/XZ/YZ slices; steam reference volume is explicitly distinguished from total gas or casting porosity.
+- Added GUI access to the 3D Richards liquid solver as a separate companion result using the same grid, mask, and saved times.
+- Added prescribed cavity gas-volume histories so the gas node can represent compression over a supplied melt-fill time history.
+- Added literature/model-basis documentation and regression tests for hydrostatic liquid flow, drainage conservation, gas pressure/source/vent conservation, ideal-gas cavity compression, Forchheimer flow, and source mapping.
+- Added numerical regression tests for the tridiagonal solve, high-permeability runs, stationary isothermal conditions, and water/energy ledger closure.
+- Added the optional fitted single-reaction binder source to the 3D cavity/vent workflow. The reaction product is a lumped species transported through the aggregate sand node and vent; the app requires user-supplied binder mass, Arrhenius constants, gas yield and molar mass.
+- The Richards result is not yet coupled into the thermal/phase-change step; it omits liquid enthalpy transport. The gas pressure feedback is reduced order to one aggregate sand node and one cavity node, with no spatial gas pressure field or moving metal/free-surface calculation. Binder reaction heat and permeability changes are omitted. Both Richards solvers are isothermal and use no-flow boundaries. This is not a commercial release. Independent benchmark comparisons, mesh/time refinement, Cast fixture checks, and foundry experiment validation remain outstanding.

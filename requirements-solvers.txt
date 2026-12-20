@@ -1,0 +1,3 @@
+# Optional PyFluent bridge. Install a release compatible with the installed
+# Fluent release/license as stated in the official PyFluent compatibility docs.
+ansys-fluent-core
